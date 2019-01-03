@@ -59,13 +59,14 @@ index ab01788..723120e 100644
 @@ -128,9 +128,7 @@ ADD ./logstash-beats.crt /etc/pki/tls/certs/logstash-beats.crt
  ADD ./logstash-beats.key /etc/pki/tls/private/logstash-beats.key
 
- # filters
+ \# filters
 -ADD ./02-beats-input.conf /etc/logstash/conf.d/02-beats-input.conf
 -ADD ./10-syslog.conf /etc/logstash/conf.d/10-syslog.conf
 -ADD ./11-nginx.conf /etc/logstash/conf.d/11-nginx.conf
 +ADD ./02-tcp-input.conf /etc/logstash/conf.d/02-tcp-input.conf
  ADD ./30-output.conf /etc/logstash/conf.d/30-output.conf
 
- # patterns
+ \# patterns
 `
 
+`docker build -t https://docker-registry-host.lan:5000/elk .`
