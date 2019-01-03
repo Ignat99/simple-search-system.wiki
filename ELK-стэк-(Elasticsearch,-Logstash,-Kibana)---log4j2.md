@@ -70,3 +70,11 @@ index ab01788..723120e 100644
 `
 
 `docker build -t https://docker-registry-host.lan:5000/elk .`
+
+## Start ELK
+
+`mkdir -p /mnt/data1/elk/data`
+
+`sysctl vm.max_map_count=524288 #Необходимо для корректной работы индексов Elasticseach
+
+docker run -v /mnt/data1/elk/data:/var/lib/elasticsearch --network=host -p 5601:5601 -p 9200:9200 -p 5044:5044 -e ES_HEAP_SIZE="4g" -e LS_HEAP_SIZE="1g"  -it -d --name elk docker-registry-host.lan:5000/elk`
