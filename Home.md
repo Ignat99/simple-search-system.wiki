@@ -71,4 +71,18 @@ For different (from us-east-1) LocationConstraint
    --region us-west-1 \
    --create-bucket-configuration LocationConstraint=us-west-1`
 
+`aws s3api put-bucket-versioning \
+   --bucket <your-unique-bucket-name> \
+   --versioning-configuration Status=Enabled`
+
+## Cluster k8s
+
+`export NAME=myfirstcluster.example.com
+export KOPS_STATE_STORE=s3://your-bucket-name`
+
+or without DNS setings
+
+`export NAME=myfirstcluster.example..k8s.local
+export KOPS_STATE_STORE=s3://your-bucket-name`
+
 
