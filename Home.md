@@ -165,3 +165,13 @@ ip-172-20-52-48.us-east-2.compute.internal   Ready     node      3m       v1.8.6
 ip-172-20-62-30.us-east-2.compute.internal   Ready     node      2m       v1.8.6
 ip-172-20-64-53.us-east-2.compute.internal   Ready     node      4m       v1.8.6`
 
+`kubectl get pods`
+
+Result:
+`[ec2-user@ip-172-31-35-145 ~]$ kubectl get pods
+NAME                  READY     STATUS    RESTARTS   AGE
+es-5967f5d99c-5vcpb   1/1       Running   0          3h
+es-5967f5d99c-cqk88   1/1       Running   0          3h
+es-5967f5d99c-lp789   1/1       Running   0          3h`
+
+# Elasticsearch in K8S
