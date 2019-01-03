@@ -103,7 +103,7 @@ Private
    --node-count 3 \
    --dns private ${NAME}`
 
-Look like that:
+Result must look like that:
 
 `[ec2-user@ip-172-31-35-145 test]$ kops create cluster \
 >     --dns private \
@@ -120,3 +120,48 @@ I0306 09:45:47.668392   20628 update_cluster.go:248] Exporting kubecfg for clust
 kops has set your kubectl context to k8s.appbase
 Cluster is starting.  It should be ready in a few minutes.
 `
+## [ASG (Auto Scaling Groups)](https://docs.aws.amazon.com/autoscaling/ec2/userguide/AutoScalingGroup.html)
+
+For change configuration of cluster:
+
+`kops edit cluster ${NAME}`
+`kops update cluster ${NAME} --yes`
+
+Result:
+
+`[ec2-user@ip-172-31-35-145 examples]$ kops update cluster --yes
+Using cluster from kubectl context: k8s.appbase
+I0216 05:09:06.074467    2158 dns.go:92] Private DNS: skipping DNS validation
+I0216 05:09:07.699380    2158 executor.go:91] Tasks: 73 done / 73 total; 0 can run
+I0216 05:09:07.699486    2158 dns.go:153] Pre-creating DNS records
+I0216 05:09:07.961703    2158 update_cluster.go:248] Exporting kubecfg for cluster
+kops has set your kubectl context to k8s.appbase
+Cluster changes have been applied to the cloud.`
+
+`kops validate cluster`
+
+Result:
+`Using cluster from kubectl context: k8s.appbase
+Validating cluster k8s.appbase
+INSTANCE GROUPS
+NAME   ROLE MACHINETYPE MIN MAX SUBNETS
+master-us-east-2c Master t2.large 1 1 us-east-2c
+nodes   Node t2.medium 3 3 us-east-2c
+NODE STATUS
+NAME      ROLE READY
+ip-172-20-44-33.us-east-2.compute.internal master True
+ip-172-20-52-48.us-east-2.compute.internal node True
+ip-172-20-62-30.us-east-2.compute.internal node True
+ip-172-20-64-53.us-east-2.compute.internal node True
+Your cluster k8s.appbase is ready`
+
+`kubectl get nodes`
+
+Result:
+`[ec2-user@ip-172-31-35-145 elasticsearch]$ kubectl get nodes
+NAME                                         STATUS    ROLES     AGE       VERSION
+ip-172-20-44-33.us-east-2.compute.internal   Ready     master    1m       v1.8.6
+ip-172-20-52-48.us-east-2.compute.internal   Ready     node      3m       v1.8.6
+ip-172-20-62-30.us-east-2.compute.internal   Ready     node      2m       v1.8.6
+ip-172-20-64-53.us-east-2.compute.internal   Ready     node      4m       v1.8.6`
+
