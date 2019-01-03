@@ -46,5 +46,26 @@ output {
   }
 }`
 
+[kv filter (key value)](https://www.elastic.co/guide/en/logstash/current/plugins-filters-kv.html)
 
+http://elk-docker.readthedocs.io/#tweaking-image
+
+## We will remove the standard input files intended for working with filebeats, syslog and nginx from the image and add our configuration files there
+
+`diff --git a/Dockerfile b/Dockerfile
+index ab01788..723120e 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -128,9 +128,7 @@ ADD ./logstash-beats.crt /etc/pki/tls/certs/logstash-beats.crt
+ ADD ./logstash-beats.key /etc/pki/tls/private/logstash-beats.key
+
+ # filters
+-ADD ./02-beats-input.conf /etc/logstash/conf.d/02-beats-input.conf
+-ADD ./10-syslog.conf /etc/logstash/conf.d/10-syslog.conf
+-ADD ./11-nginx.conf /etc/logstash/conf.d/11-nginx.conf
++ADD ./02-tcp-input.conf /etc/logstash/conf.d/02-tcp-input.conf
+ ADD ./30-output.conf /etc/logstash/conf.d/30-output.conf
+
+ # patterns
+`
 
