@@ -175,3 +175,13 @@ es-5967f5d99c-cqk88   1/1       Running   0          3h
 es-5967f5d99c-lp789   1/1       Running   0          3h`
 
 # Elasticsearch in K8S
+
+https://kubernetes.io/docs/tutorials/kubernetes-basics/create-cluster/cluster-interactive/
+
+JSON / YAML configuration
+
+## [StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
+
+Need make file: es-stateful set.и yaml
+
+https://github.com/pires/docker-elasticsearch-kubernetes#environment-variables
