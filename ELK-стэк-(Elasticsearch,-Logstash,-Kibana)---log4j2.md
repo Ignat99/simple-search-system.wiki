@@ -88,3 +88,15 @@ cd /opt/storm
 wget http://ftp.byfly.by/pub/apache.org/storm/apache-storm-1.0.5/apache-storm-1.0.5.tar.gz
 tar xzf apache-storm-1.0.5.tar.gz
 ln -s apache-storm-1.0.5 current`
+
+Make file
+`--- /opt/storm/current/conf/storm.yaml
+storm.zookeeper.servers:
+    - "zookeeper-01.lan"
+    - "zookeeper-01.lan"
+    - "zookeeper-01.lan"
+
+storm.local.dir: "/opt/storm"
+
+nimbus.seeds: ["storm01.lan", "storm02.lan"]`
+
