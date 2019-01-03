@@ -4,6 +4,9 @@ Original:
 
 https://medium.appbase.io/deploy-elasticsearch-with-kubernetes-on-aws-in-10-steps-7913b607abda
 
+Some info:
+https://medium.com/@ApsOps/an-illustrated-guide-to-kubernetes-networking-part-1-d1ede3322727
+
 # K8S + ES
 
 AWS admin for S3, EC2, Route53, IAM и VPC.
