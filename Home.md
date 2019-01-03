@@ -228,5 +228,34 @@ es-0                  1/1       Running   0          23m
 es-1                  1/1       Running   0          17m
 es-2                  1/1       Running   0          23m`
 
+Result:
+
+`[ec2-user@ip-172-31-35-145 examples]$ kubectl describe service elasticsearch
+Name:                     elasticsearch
+Namespace:                default
+Labels:                   component=elasticsearch
+Annotations:              <none>
+Selector:                 component=elasticsearch
+Type:                     LoadBalancer
+IP:                       100.70.114.146
+LoadBalancer Ingress:     http://a4d0c157d212811e898430af47d23da1-952261901.us-east-2.elb.amazonaws.com
+Port:                     http  9200/TCP
+TargetPort:               9200/TCP
+NodePort:                 http  31358/TCP
+Endpoints:                100.96.4.28:9200
+Port:                     transport  9300/TCP
+TargetPort:               9300/TCP
+NodePort:                 transport  31767/TCP
+Endpoints:                100.96.4.28:9300
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Events:
+  Type    Reason                Age   From                Message
+  ----    ------                ----  ----                -------
+  Normal  EnsuringLoadBalancer  1m    service-controller  Ensuring load balancer
+  Normal  EnsuredLoadBalancer   1m    service-controller  Ensured load balancer
+[ec2-user@ip-172-31-35-145 examples]$
+`
+
 
 
