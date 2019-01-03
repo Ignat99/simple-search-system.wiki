@@ -85,4 +85,38 @@ or without DNS setings
 `export NAME=myfirstcluster.example..k8s.local
 export KOPS_STATE_STORE=s3://your-bucket-name`
 
+us-east-2:
 
+`aws ec2 describe-availability-zones --region us-east-2`
+
+Public:
+
+`kops create cluster \
+   --zones us-east-2c \
+   --node-count 3 \
+   ${NAME}`
+
+Private
+
+`kops create cluster \
+   --zones us-east-2c \
+   --node-count 3 \
+   --dns private ${NAME}`
+
+Look like that:
+
+`[ec2-user@ip-172-31-35-145 test]$ kops create cluster \
+>     --dns private \
+>     --zones us-east-2c \
+>     --node-count 3 \
+>     ${NAME} --yes
+I0306 09:45:29.636834   20628 create_cluster.go:439] Inferred --cloud=aws from zone "us-east-2c"
+I0306 09:45:29.637030   20628 create_cluster.go:971] Using SSH public key: /home/ec2-user/.ssh/id_rsa.pub
+I0306 09:45:29.850021   20628 subnets.go:184] Assigned CIDR 172.20.32.0/19 to subnet us-east-2c
+I0306 09:45:31.118837   20628 dns.go:92] Private DNS: skipping DNS validation
+I0306 09:45:46.986963   20628 executor.go:91] Tasks: 73 done / 73 total; 0 can run
+I0306 09:45:46.987101   20628 dns.go:153] Pre-creating DNS records
+I0306 09:45:47.668392   20628 update_cluster.go:248] Exporting kubecfg for cluster
+kops has set your kubectl context to k8s.appbase
+Cluster is starting.  It should be ready in a few minutes.
+`
