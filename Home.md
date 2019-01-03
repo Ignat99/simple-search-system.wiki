@@ -1,5 +1,9 @@
 Welcome to the simple-search-system wiki!
 
+Original:
+
+https://medium.appbase.io/deploy-elasticsearch-with-kubernetes-on-aws-in-10-steps-7913b607abda
+
 # K8S + ES
 
 AWS admin for S3, EC2, Route53, IAM и VPC.
