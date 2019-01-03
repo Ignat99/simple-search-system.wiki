@@ -102,3 +102,13 @@ storm.local.dir: "/opt/storm"
 
 nimbus.seeds: ["storm01.lan", "storm02.lan"]`
 
+## [Python supervisord](http://supervisord.org/)
+
+`pip install supervisor`
+
+* Nimbus is an Orchestrator that provides API and manages balancing of tasks (topologies, executors) between cluster nodes
+* UI-it's simple — it's a web-interface that allows you to see everything about the current status
+* Supervisor — not the one that we just put, and its internal-which receives tasks from the Nimbus server and runs inside the worker'y that do the job,
+* described in the topology
+* Logviewer - allows to view logs on each cluster machine via web-interface
+
