@@ -184,4 +184,45 @@ JSON / YAML configuration
 
 Need make file: es-stateful set.и yaml
 
+replicas = 3
+
 https://github.com/pires/docker-elasticsearch-kubernetes#environment-variables
+ 
+## Service Kubernetes LoadBalancer
+
+Need make file es-svc.yaml
+
+`apiVersion: v1               #API Version of the resource
+kind: Service                #Type of resource
+metadata:                    #Contains metadata of this resource.
+ name: elasticsearch        #Name of this resource
+ labels:                    #Additional identifier to put on pods
+   component: elasticsearch #puts component = elasticsearch
+spec:                        #Specifications of this resource
+ type: LoadBalancer         #type of service
+ selector:                  #will distribute load on pods which
+   component: elasticsearch #have label `component = elasticsearch`
+ ports:                     #Port on which LoadBalancer will listen
+ - name: http               #Name given to port
+   port: 9200               #Port number
+   protocol: TCP            #Protocol supported
+ - name: transport          #Name given to port
+   port: 9300               #Port number
+   protocol: TCP            #Protocol supported`
+
+And running nodes:
+
+`kubectl create -f es-statefulset.yaml
+kubectl create -f es-svc.yaml`
+
+`kubectl get pods`
+
+Result:
+`[ec2-user@ip-172-31-35-145 test]$ kubectl get pods,svc,deployment
+NAME                  READY     STATUS    RESTARTS   AGE
+es-0                  1/1       Running   0          23m
+es-1                  1/1       Running   0          17m
+es-2                  1/1       Running   0          23m`
+
+
+
