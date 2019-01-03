@@ -46,3 +46,29 @@ aws iam add-user-to-group --user-name kops --group-name kops
 
 aws iam create-access-key --user-name kops`
 
+## SecretAccessKey and AccessKeyID in kops
+`aws iam list-users`
+
+`export AWS_ACCESS_KEY_ID=$(aws configure get aws_access_key_id)
+export AWS_SECRET_ACCESS_KEY=$(aws configure get aws_secret_access_key)`
+
+## DNS
+
+For Kops 1.6.2 or new setings of DNS not needed, but need have name *.k8s.local
+
+https://github.com/kubernetes/kops/blob/master/docs/aws.md#configure-dns
+
+## S3 bucket
+
+`aws s3api create-bucket \
+   --bucket <your-unique-bucket-name> \
+   --region us-east-1`
+
+For different (from us-east-1) LocationConstraint
+
+`aws s3api create-bucket \
+   --bucket <your-unique-bucket-name> \
+   --region us-west-1 \
+   --create-bucket-configuration LocationConstraint=us-west-1`
+
+
