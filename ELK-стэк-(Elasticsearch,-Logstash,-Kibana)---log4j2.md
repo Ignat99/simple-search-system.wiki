@@ -89,6 +89,8 @@ wget http://ftp.byfly.by/pub/apache.org/storm/apache-storm-1.0.5/apache-storm-1.
 tar xzf apache-storm-1.0.5.tar.gz
 ln -s apache-storm-1.0.5 current`
 
+## zookeeper (need setup)
+
 Make file
 `--- /opt/storm/current/conf/storm.yaml
 storm.zookeeper.servers:
