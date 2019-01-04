@@ -309,3 +309,64 @@ Just go to the data sources in Grafana and add our Elasticsearch, specifying the
 [elasticsearch-curator](https://github.com/elastic/curator)
 
 `pip install elasticsearch-curator`
+
+`[root@host01 ~]# cat /mnt/elk/conf/curator/curator.yml
+---
+client:
+  hosts:
+    - 127.0.0.1
+  port: 9200
+  url_prefix:
+  use_ssl: False
+  certificate:
+  client_cert:
+  client_key:
+  ssl_no_validate: False
+  http_auth:
+  timeout: 30
+  master_only: False
+
+logging:
+  loglevel: INFO
+  logfile:
+  logformat: default
+  blacklist: ['elasticsearch', 'urllib3']
+
+[root@host01 ~]# cat /mnt/elk/conf/curator/rotate.yml
+---
+actions:
+  1:
+    action: delete_indices
+    description: >-
+      Delete indices older than 20 days (based on index name), for storm-
+      prefixed indices.
+    options:
+      ignore_empty_list: True
+      disable_action: False
+    filters:
+    - filtertype: pattern
+      kind: prefix
+      value: storm-
+    - filtertype: age
+      source: name
+      direction: older
+      timestring: '%Y.%m.%d'
+      unit: days
+      unit_count: 60
+`
+
+The command in cron, to run the curator once per day:
+
+`/bin/curator --config /mnt/elk/conf/curator/curator.yml /mnt/elk/conf/curator/rotate.yml`
+
+## Links
+
+https://www.elastic.co/guide/index.html
+
+http://elk-docker.readthedocs.io/
+
+https://logging.apache.org/log4j/2.x/manual/index.html
+
+http://supervisord.org/
+
+https://github.com/elastic/curator
