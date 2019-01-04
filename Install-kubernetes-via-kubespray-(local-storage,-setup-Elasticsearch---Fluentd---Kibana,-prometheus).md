@@ -181,3 +181,34 @@ until kubectl get customresourcedefinitions servicemonitors.monitoring.coreos.co
 until kubectl get servicemonitors --all-namespaces ; do date; sleep 1; echo ""; done
 kubectl create -f manifests/ 2>/dev/null || true`
 
+ingress-grafana-prometheus.yml
+
+`apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: test
+  namespace: monitoring
+spec:
+  rules:
+  - host: grafana.mydomain.io
+    http:
+      paths:
+      - backend:
+          serviceName: grafana
+          servicePort: 3000
+`
+
+`kubectl create -f ingress-grafana-prometheus.yml`
+
+DNS in /etc/hosts
+
+`IP-1-node grafana.mydomain.io
+IP-2-node grafana.mydomain.io
+IP-3-node grafana.mydomain.io`
+
+Go to the address grafana.mydomain.io. Enter standard login / password: admin/admin
+Screenshots of prometheus:
+
+![prometheus](https://habrastorage.org/webt/iw/gw/ad/iwgwadiote7iwowkym4aphpcguk.png)
+
+
