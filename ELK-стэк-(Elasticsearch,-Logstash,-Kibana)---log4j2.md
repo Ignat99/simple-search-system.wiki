@@ -112,3 +112,171 @@ nimbus.seeds: ["storm01.lan", "storm02.lan"]`
 * described in the topology
 * Logviewer - allows to view logs on each cluster machine via web-interface
 
+## 5 servers
+
+* storm01.lan — Nimbus (storm.yaml), UI, Supervisor
+* storm02.lan — Nimbus, Supervisor
+* storm03.lan — Supervisor
+* storm04.lan — Supervisor
+* storm05.lan — Supervisor
+
+On every server we running  logviewer for Storm UI links.
+
+On every 5  servers we have that 2 files:
+`[root@storm01 ~]# cat /etc/supervisord/conf.d/storm.supervisor.conf
+[program:storm.supervisor]
+command=/opt/storm/current/bin/storm supervisor
+user=storm
+autostart=true
+autorestart=true
+startsecs=10
+startretries=999
+log_stdout=true
+log_stderr=true
+logfile=/opt/storm/supervisor.log
+logfile_maxbytes=20MB
+logfile_backups=10
+environment=JAVA_HOME=/usr/java/current,PATH=%(ENV_PATH)s:/opt/storm/current/bin,STORM_HOME=/opt/storm/current
+
+[root@storm01 ~]# cat /etc/supervisord/conf.d/storm.logviewer.conf
+[program:storm.logviewer]
+command=/opt/storm/current/bin/storm logviewer
+user=storm
+autostart=true
+autorestart=true
+startsecs=10
+startretries=999
+log_stdout=true
+log_stderr=true
+logfile=/opt/storm/logviewer.log
+logfile_maxbytes=20MB
+logfile_backups=10
+environment=JAVA_HOME=/usr/java/current,PATH=%(ENV_PATH)s:/opt/storm/current/bin,STORM_HOME=/opt/storm/current
+`
+On server storm01.lan and storm02.lan we running Nimbus:
+
+`[root@storm01 ~]# cat /etc/supervisord/conf.d/storm.nimbus.conf
+[program:storm.nimbus]
+command=/opt/storm/current/bin/storm nimbus
+user=storm
+autostart=true
+autorestart=true
+startsecs=10
+startretries=999
+log_stdout=true
+log_stderr=true
+logfile=/opt/storm/nimbus.log
+logfile_maxbytes=20MB
+logfile_backups=10
+environment=JAVA_HOME=/usr/java/current,PATH=%(ENV_PATH)s:/opt/storm/current/bin,STORM_HOME=/opt/storm/current`
+
+On storm01.lan we running UI 
+
+`[root@storm01 ~]# cat /etc/supervisord/conf.d/storm.ui.conf
+[program:storm.ui]
+command=/opt/storm/current/bin/storm ui
+user=storm
+autostart=true
+autorestart=true
+startsecs=10
+startretries=999
+log_stdout=true
+log_stderr=true
+logfile=/opt/storm/ui.log
+logfile_maxbytes=20MB
+logfile_backups=10
+environment=JAVA_HOME=/usr/java/current,PATH=%(ENV_PATH)s:/opt/storm/current/bin,STORM_HOME=/opt/storm/current
+`
+
+## Setting up Log4J2 to send logs to ELK
+
+/opt/storm/current/log4j2/cluster.xml - manages the configuration for the logs of the services Apache Storm (Nimbus, Supervisor, UI)
+
+/opt/storm/current/log4j2/worker.xml - manages the configuration for logging workers, that is, directly the topology (application) running inside the Storm
+
+[Log4J2](https://logging.apache.org/log4j/2.x/manual/index.html)
+
+worker.xml:
+
+`<?xml version="1.0" encoding="UTF-8"?>
+<configuration monitorInterval="60">
+<properties>
+    <property name="defaultpattern">logdate=(%d{ISO8601}) thread=(%thread)) level=(%level) loggerclass=(%logger{36}) message=(%msg)%n</property>
+</properties>
+<appenders>
+    <RollingFile name="A1"
+                 fileName="${sys:storm.log.dir}/${sys:logfile.name}"
+                 filePattern="${sys:storm.log.dir}/${sys:logfile.name}.%i.gz">
+        <PatternLayout>
+            <pattern>${defaultpattern}</pattern>
+        </PatternLayout>
+        <Policies>
+            <SizeBasedTriggeringPolicy size="100 MB"/> <!-- Or every 100 MB -->
+        </Policies>
+        <DefaultRolloverStrategy max="9"/>
+    </RollingFile>
+    <RollingFile name="METRICS"
+                 fileName="${sys:storm.log.dir}/${sys:logfile.name}.metrics"
+                 filePattern="${sys:storm.log.dir}/${sys:logfile.name}.metrics.%i.gz">
+        <PatternLayout>
+            <pattern>${defaultpattern}</pattern>
+        </PatternLayout>
+        <Policies>
+            <SizeBasedTriggeringPolicy size="2 MB"/>
+        </Policies>
+        <DefaultRolloverStrategy max="9"/>
+    </RollingFile>
+    <Socket name="logstash" host="host01.lan" port="5044">
+	<PatternLayout pattern="${defaultpattern}" charset="UTF-8" />
+    </Socket>
+    <Async name="LogstashAsync" bufferSize="204800">
+      <AppenderRef ref="logstash" />
+    </Async>
+</appenders>
+<loggers>
+    <root level="INFO">
+        <appender-ref ref="A1"/>
+        <appender-ref ref="LogstashAsync"/>
+    </root>
+    <Logger name="METRICS_LOG" level="info" additivity="false">
+        <appender-ref ref="METRICS"/>
+        <appender-ref ref="LogstashAsync"/>
+    </Logger>
+</loggers>
+</configuration>
+`
+
+cluster.xml:
+
+`<?xml version="1.0" encoding="UTF-8"?>
+<configuration monitorInterval="60">
+<properties>
+    <property name="defaultpattern">logdate=(%d{ISO8601}) thread=(%thread)) level=(%level) loggerclass=(%logger{36}) message=(%msg)%n</property>
+</properties>
+<appenders>
+    <RollingFile name="A1"
+                 fileName="${sys:storm.log.dir}/${sys:logfile.name}"
+                 filePattern="${sys:storm.log.dir}/${sys:logfile.name}.%i">
+        <PatternLayout>
+            <pattern>${defaultpattern}</pattern>
+        </PatternLayout>
+        <Policies>
+            <SizeBasedTriggeringPolicy size="100 MB"/> <!-- Or every 100 MB -->
+        </Policies>
+        <DefaultRolloverStrategy max="9"/>
+    </RollingFile>
+    <Socket name="logstash" host="host01.lan" port="5044">
+        <PatternLayout pattern="${defaultpattern}" charset="UTF-8" />
+    </Socket>
+    <Async name="LogstashAsync" bufferSize="204800">
+      <AppenderRef ref="logstash" />
+    </Async>
+</appenders>
+<loggers>
+    <root level="INFO">
+        <appender-ref ref="A1"/>
+        <appender-ref ref="LogstashAsync"/>
+    </root>
+</loggers>
+</configuration>
+`
