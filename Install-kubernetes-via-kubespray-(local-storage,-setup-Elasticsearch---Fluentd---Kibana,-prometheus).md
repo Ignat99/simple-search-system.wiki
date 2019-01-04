@@ -211,4 +211,6 @@ Screenshots of prometheus:
 
 ![prometheus](https://habrastorage.org/webt/iw/gw/ad/iwgwadiote7iwowkym4aphpcguk.png)
 
+![prometheus1](https://habrastorage.org/webt/iq/fu/yw/iqfuywwei12ll3uuo_y1ou8wdfq.png)
+
 
