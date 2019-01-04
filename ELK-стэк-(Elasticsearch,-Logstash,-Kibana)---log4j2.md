@@ -280,3 +280,32 @@ cluster.xml:
 </loggers>
 </configuration>
 `
+
+## [SocketAppender](https://logging.apache.org/log4j/2.x/manual/appenders.html#SocketAppender)
+
+We send by TCP our log to Logstash with Async mode.
+
+`<Socket name="logstash" host="host01.lan" port="5044">
+        <PatternLayout pattern="${defaultpattern}" charset="UTF-8" />
+</Socket>
+
+<Async name="LogstashAsync" bufferSize="204800">
+      <AppenderRef ref="logstash" />
+</Async>`
+
+## Running Apache Storm
+
+`systemctl enable supervisord
+systemctl start supervisord`
+
+## Grafana & Kibana
+
+Just go to the data sources in Grafana and add our Elasticsearch, specifying the address of the host machine where we run ELK.
+
+![Grafana](https://image.ibb.co/jsondR/Screen_Shot_2017_11_20_at_17_10_35.png)
+
+## Clearing old logs
+
+[elasticsearch-curator](https://github.com/elastic/curator)
+
+`pip install elasticsearch-curator`
