@@ -20,3 +20,7 @@ The size of the disk depends on the number of your data-you need to check experi
 `Disk /dev/vdb: 21.5 GB
 Disk /dev/vdc: 53.7 GB`
 
+By fdisk we make 1 partition
+
+`mkdir -p /mnt/disks/vdb1
+mkdir -p /mnt/disks/vdc1`
