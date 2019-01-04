@@ -83,3 +83,12 @@ test-tools-kuber-apatsev-1
 test-tools-kuber-apatsev-2
 test-tools-kuber-apatsev-3
 `
+inventory/sample/group_vars/k8s-cluster/addons.yml
+
+`helm_enabled: true # install helm on node
+local_volume_provisioner_enabled: true # aktivate local volume provisioner
+ingress_nginx_enabled: true # aktivate ingress controller`
+
+inventory/sample/group_vars/k8s-cluster.yml
+
+'docker_dns_servers_strict: no # set in 'no', set number DNS server more 3'
