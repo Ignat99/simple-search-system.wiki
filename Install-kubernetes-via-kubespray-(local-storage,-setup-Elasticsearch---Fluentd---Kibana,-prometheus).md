@@ -92,3 +92,92 @@ ingress_nginx_enabled: true # aktivate ingress controller`
 inventory/sample/group_vars/k8s-cluster.yml
 
 'docker_dns_servers_strict: no # set in 'no', set number DNS server more 3'
+
+https://github.com/kubernetes-incubator/kubespray
+
+ansible-playbook -u 'user who has sudo on the nodes' -i inventory/sample/hosts.ini cluster.yml -b
+
+## StorageClass
+
+`kubectl get storageclass
+NAME            PROVISIONER                    AGE
+local-storage   kubernetes.io/no-provisioner   18m`
+
+## PV
+`kubectl get pv
+local-pv-26b51a64  49Gi  RWO  Delete  Available  local-storage  11m
+local-pv-5bec36e4  19Gi  RWO  Delete  Available  local-storage  14m
+local-pv-81c889eb  49Gi  RWO  Delete  Available  local-storage  13m
+local-pv-aa880f42  19Gi  RWO  Delete  Available  local-storage  10m
+local-pv-b6ffa66b  19Gi  RWO  Delete  Available  local-storage  11m
+local-pv-d465b035  49Gi  RWO  Delete  Available  local-storage  10m`
+
+## Helm
+`helm init --service-account tiller`
+
+## elasticsearch
+`helm install stable/elasticsearch --namespace logging --name elasticsearch --set data.persistence.storageClass=local-storage,master.persistence.storageClass=local-storage`
+
+Wait 5 minutes for elasticsearch to install
+
+
+Find the service to which kibana and fluentd will connect. In its name usually has elasticsearch-client
+
+`kubectl get services --namespace logging | grep elasticsearch
+elasticsearch-client      ClusterIP   10.233.60.173   <none>        9200/TCP   19s
+elasticsearch-discovery   ClusterIP   None            <none>        9300/TCP   19s`
+
+Name elasticsearch-client is specified when installing the fluentd-elasticsearch
+
+`helm install stable/fluentd-elasticsearch --namespace logging --set elasticsearch.host=elasticsearch-client`
+
+Name elasticsearch-client is specified when you install kibana
+
+`helm install --namespace logging --set ingress.enabled=true,ingress.hosts[0]=kibana.mydomain.io --set env.ELASTICSEARCH_URL=http://elasticsearch-client:9200 stable/kibana`
+
+See that all pods have the status running
+
+`kubectl get pod --namespace=logging`
+
+If there is a mistake-look logs.
+
+`kubectl logs pod-name  --namespace logging`
+
+DNS in /etc/hosts
+
+`IP-1-node kibana.mydomain.io
+IP-2-node kibana.mydomain.io
+IP-3-node kibana.mydomain.io`
+
+Note: if you want to send logs to an external Elasticsearch, you should run the installation with elasticsearch.host=dns name-your-external-elasticsearch
+
+
+Go to the address kibana.mydomain.io
+Press The Index Pattern
+
+![Kibana](https://habrastorage.org/webt/az/v_/ny/azv_ny-m0ji9obtouzylvpsensm.png)
+
+Enter the name of the index to match the index below
+
+![Kibana1](https://habrastorage.org/webt/yr/4l/-w/yr4l-womqyj4e6mlxcpmp01989k.png)
+
+Select @ timestamp
+
+![Kibana2](https://habrastorage.org/webt/fw/_q/m8/fw_qm84zl8j0bwibbxflmolzy24.png)
+
+
+And here's the EFK works
+
+![Kibana3](https://habrastorage.org/webt/66/rb/-u/66rb-uxijqyrzn9sxs5uquevtlg.png)
+
+# kube-prometheus
+
+`git clone https://github.com/coreos/prometheus-operator.git
+
+cd prometheus-operator/contrib/kube-prometheus
+
+kubectl create -f manifests/ || true
+until kubectl get customresourcedefinitions servicemonitors.monitoring.coreos.com ; do date; sleep 1; echo ""; done
+until kubectl get servicemonitors --all-namespaces ; do date; sleep 1; echo ""; done
+kubectl create -f manifests/ 2>/dev/null || true`
+
