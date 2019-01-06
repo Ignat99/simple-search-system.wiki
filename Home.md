@@ -89,7 +89,7 @@ export KOPS_STATE_STORE=s3://your-bucket-name`
 
 or without DNS setings
 
-`export NAME=myfirstcluster.example..k8s.local
+`export NAME=myfirstcluster.example.k8s.local
 export KOPS_STATE_STORE=s3://your-bucket-name`
 
 us-east-2:
